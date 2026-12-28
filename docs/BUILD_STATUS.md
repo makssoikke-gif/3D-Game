@@ -11,17 +11,22 @@
 - Voxel wood node/bond data model with accumulated damage and breakage.
 - Terrain fragment lifecycle and compatible-fusion predicate.
 - Versioned little-endian save journal codec with validation.
-- Android Gradle/NDK project scaffold targeting arm64-v8a.
-- Initial Vulkan instance bootstrap and physical-device enumeration.
-- GitHub Actions workflow for native CMake build and tests.
+- Android Gradle/NDK project targeting arm64-v8a (Android API 26+).
+- JNI lifecycle bridge for an Android SurfaceView.
+- Vulkan instance creation, Android surface creation, and physical-device enumeration.
+- GitHub Actions jobs for native CMake tests and Android debug APK assembly.
+- Android debug APK is configured to be uploaded as the `PQG-debug-arm64` workflow artifact.
 
 ## Not implemented yet
 
+- Vulkan physical-device selection, graphics/present queue setup, and logical device.
+- Swapchain, render pass, graphics pipeline, shaders, and actual scene rendering.
 - Terrain SDF/voxel reconciliation and surface meshing.
 - Runtime terrain destruction and rigid-body solver.
 - Voxel wood deformation integration and connected-cluster extraction.
 - Tree and full biome generation.
-- Vulkan Android surface, swapchain, graphics pipeline and actual scene rendering.
-- On-device profiling and APK validation.
+- On-device profiling and physical-device APK validation.
 
-A successful native CI run and an Android APK build are required before calling this a tested Android build.
+## Verification policy
+
+A configured workflow is not proof of a successful build. Do not call the Android build tested until the GitHub Actions Android job completes successfully and the resulting APK artifact is available. Device installation and runtime checks are a separate milestone.
