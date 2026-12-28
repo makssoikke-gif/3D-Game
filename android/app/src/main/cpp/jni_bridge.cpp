@@ -1,12 +1,13 @@
 #include <jni.h>
 #include <android/native_window_jni.h>
+#define VK_USE_PLATFORM_ANDROID_KHR
 #include <vulkan/vulkan.h>
 
-#include <string>
-#include <vector>
+#include <cstdint>
 
 namespace {
 VkInstance g_instance = VK_NULL_HANDLE;
+VkSurfaceKHR g_surface = VK_NULL_HANDLE;
 ANativeWindow* g_window = nullptr;
 }
 
@@ -35,29 +36,46 @@ Java_com_pqg_game_MainActivity_nativeStart(JNIEnv* env, jobject, jobject surface
     create_info.enabledExtensionCount = 2;
     create_info.ppEnabledExtensionNames = extensions;
 
-    const VkResult result = vkCreateInstance(&create_info, nullptr, &g_instance);
+    VkResult result = vkCreateInstance(&create_info, nullptr, &g_instance);
     if (result != VK_SUCCESS) {
         ANativeWindow_release(g_window);
         g_window = nullptr;
         return env->NewStringUTF("Vulkan instance creation failed");
     }
 
-    std::uint32_t count = 0;
-    const VkResult enumerate_result = vkEnumeratePhysicalDevices(g_instance, &count, nullptr);
-    if (enumerate_result != VK_SUCCESS || count == 0) {
+    VkAndroidSurfaceCreateInfoKHR surface_info{VK_STRUCTURE_TYPE_ANDROID_SURFACE_CREATE_INFO_KHR};
+    surface_info.window = g_window;
+    result = vkCreateAndroidSurfaceKHR(g_instance, &surface_info, nullptr, &g_surface);
+    if (result != VK_SUCCESS) {
         vkDestroyInstance(g_instance, nullptr);
         g_instance = VK_NULL_HANDLE;
         ANativeWindow_release(g_window);
         g_window = nullptr;
-        return env->NewStringUTF("Vulkan initialized, but no physical device was found");
+        return env->NewStringUTF("Vulkan Android surface creation failed");
     }
 
-    return env->NewStringUTF("Vulkan ready — device enumeration successful");
+    std::uint32_t count = 0;
+    result = vkEnumeratePhysicalDevices(g_instance, &count, nullptr);
+    if (result != VK_SUCCESS || count == 0) {
+        vkDestroySurfaceKHR(g_instance, g_surface, nullptr);
+        g_surface = VK_NULL_HANDLE;
+        vkDestroyInstance(g_instance, nullptr);
+        g_instance = VK_NULL_HANDLE;
+        ANativeWindow_release(g_window);
+        g_window = nullptr;
+        return env->NewStringUTF("Vulkan surface created, but no physical device was found");
+    }
+
+    return env->NewStringUTF("Vulkan Android surface ready — physical-device enumeration successful");
 }
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_pqg_game_MainActivity_nativeStop(JNIEnv*, jobject) {
     if (g_instance != VK_NULL_HANDLE) {
+        if (g_surface != VK_NULL_HANDLE) {
+            vkDestroySurfaceKHR(g_instance, g_surface, nullptr);
+            g_surface = VK_NULL_HANDLE;
+        }
         vkDestroyInstance(g_instance, nullptr);
         g_instance = VK_NULL_HANDLE;
     }
