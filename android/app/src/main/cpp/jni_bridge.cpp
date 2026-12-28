@@ -19,6 +19,8 @@
 namespace {
 constexpr float kPi = 3.1415926535f;
 struct Mat4 { float v[16]{}; };
+struct PushConstants { Mat4 mvp; float tint[4]; };
+static_assert(sizeof(PushConstants)==80);
 Mat4 identity() {
     Mat4 m{}; m.v[0]=m.v[5]=m.v[10]=m.v[15]=1.0f; return m;
 }
@@ -30,6 +32,9 @@ Mat4 multiply(const Mat4& a, const Mat4& b) {
 }
 Mat4 translate(float x,float y,float z) {
     Mat4 m=identity(); m.v[12]=x; m.v[13]=y; m.v[14]=z; return m;
+}
+Mat4 scale(float x,float y,float z) {
+    Mat4 m=identity(); m.v[0]=x; m.v[5]=y; m.v[10]=z; return m;
 }
 Mat4 rotateX(float a) {
     Mat4 m=identity(); const float c=std::cos(a),s=std::sin(a);
@@ -234,7 +239,7 @@ struct Renderer {
         VkPipelineDepthStencilStateCreateInfo ds{VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};ds.depthTestEnable=VK_TRUE;ds.depthWriteEnable=VK_TRUE;ds.depthCompareOp=VK_COMPARE_OP_LESS;
         VkPipelineColorBlendAttachmentState blend{};blend.colorWriteMask=0xF;
         VkPipelineColorBlendStateCreateInfo bs{VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};bs.attachmentCount=1;bs.pAttachments=&blend;
-        VkPushConstantRange pcr{VK_SHADER_STAGE_VERTEX_BIT,0,sizeof(Mat4)};
+        VkPushConstantRange pcr{VK_SHADER_STAGE_VERTEX_BIT,0,sizeof(PushConstants)};
         VkPipelineLayoutCreateInfo pl{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};pl.pushConstantRangeCount=1;pl.pPushConstantRanges=&pcr;
         bool ok=check(vkCreatePipelineLayout(device,&pl,nullptr,&pipelineLayout),"create pipeline layout");
         if(ok) {
@@ -280,11 +285,27 @@ struct Renderer {
         vkCmdBeginRenderPass(commandBuffer,&ri,VK_SUBPASS_CONTENTS_INLINE);
         vkCmdBindPipeline(commandBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,pipeline);
         const Mat4 pv=multiply(perspective(static_cast<float>(extent.width)/static_cast<float>(extent.height)),lookAt());
-        Mat4 cube=multiply(pv,multiply(translate(0.0f,-0.15f,0.0f),multiply(rotateY(time*0.7f),rotateX(0.35f))));
-        vkCmdPushConstants(commandBuffer,pipelineLayout,VK_SHADER_STAGE_VERTEX_BIT,0,sizeof(Mat4),&cube);
-        vkCmdDraw(commandBuffer,36,1,0,0);
-        Mat4 ground=multiply(pv,identity());
-        vkCmdPushConstants(commandBuffer,pipelineLayout,VK_SHADER_STAGE_VERTEX_BIT,0,sizeof(Mat4),&ground);
+        auto drawCube=[&](const Mat4& model,const std::array<float,4>& tint) {
+            PushConstants push{multiply(pv,model),{tint[0],tint[1],tint[2],tint[3]}};
+            vkCmdPushConstants(commandBuffer,pipelineLayout,VK_SHADER_STAGE_VERTEX_BIT,0,sizeof(PushConstants),&push);
+            vkCmdDraw(commandBuffer,36,1,0,0);
+        };
+        // A rotating stone sample makes depth and animation visible immediately.
+        drawCube(multiply(translate(0.0f,-0.15f,0.0f),multiply(rotateY(time*0.7f),multiply(rotateX(0.35f),scale(0.72f,0.72f,0.72f)))),
+                 {0.42f,0.45f,0.48f,1.0f});
+        const std::array<std::array<float,2>,4> treePositions{{{{-2.1f,-2.0f}},{{2.1f,-2.0f}},{{-2.1f,2.0f}},{{2.1f,2.0f}}}};
+        for(const auto& pos:treePositions) {
+            drawCube(multiply(translate(pos[0],-0.03f,pos[1]),scale(0.20f,1.24f,0.20f)),
+                     {0.34f,0.19f,0.09f,1.0f});
+            drawCube(multiply(translate(pos[0],0.78f,pos[1]),scale(0.92f,0.92f,0.92f)),
+                     {0.10f,0.36f,0.12f,1.0f});
+            drawCube(multiply(translate(pos[0]-0.28f,0.62f,pos[1]+0.12f),scale(0.56f,0.60f,0.58f)),
+                     {0.13f,0.42f,0.14f,1.0f});
+            drawCube(multiply(translate(pos[0]+0.27f,0.62f,pos[1]-0.10f),scale(0.58f,0.58f,0.58f)),
+                     {0.08f,0.31f,0.10f,1.0f});
+        }
+        PushConstants ground{pv,{0.18f,0.34f,0.12f,1.0f}};
+        vkCmdPushConstants(commandBuffer,pipelineLayout,VK_SHADER_STAGE_VERTEX_BIT,0,sizeof(PushConstants),&ground);
         vkCmdDraw(commandBuffer,6,1,36,0);
         vkCmdEndRenderPass(commandBuffer);
         if(vkEndCommandBuffer(commandBuffer)!=VK_SUCCESS){running=false;return;}
