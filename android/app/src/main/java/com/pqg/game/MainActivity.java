@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.graphics.Color;
 import android.widget.TextView;
 
 public final class MainActivity extends Activity implements SurfaceHolder.Callback {
@@ -23,6 +24,9 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
         status = new TextView(this);
         status.setText("PQG native engine starting…");
         status.setTextSize(18.0f);
+        status.setTextColor(Color.WHITE);
+        status.setBackgroundColor(0x99000000);
+        status.setPadding(16, 12, 16, 12);
         setContentView(view);
         addContentView(status, new android.view.ViewGroup.LayoutParams(
                 android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
