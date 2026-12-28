@@ -13,6 +13,7 @@ add_library(pqg_core
     engine/voxel/src/sparse_voxel_world.cpp
     engine/sdf/src/distance_field.cpp
     engine/generation/src/terrain_generator.cpp
+    engine/vegetation/src/voxel_bonds.cpp
 )
 
 target_include_directories(pqg_core PUBLIC
@@ -22,6 +23,8 @@ target_include_directories(pqg_core PUBLIC
     engine/world/include
     engine/sdf/include
     engine/generation/include
+    engine/vegetation/include
+    engine/physics/include
 )
 
 if(MSVC)
