@@ -6,7 +6,7 @@ add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/../../../../.. ${CMAKE_CURRENT_BINARY
 
 find_program(GLSLANG_VALIDATOR glslangValidator REQUIRED)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
-set(PQG_SHADER_DIR ${CMAKE_CURRENT_LIST_DIR}/../../shaders)
+set(PQG_SHADER_DIR ${CMAKE_CURRENT_LIST_DIR}/../shaders)
 set(PQG_GENERATED_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 set(PQG_SHADER_HEADER ${PQG_GENERATED_DIR}/pqg_shaders.hpp)
 add_custom_command(
