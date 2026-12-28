@@ -14,6 +14,7 @@ add_library(pqg_core
     engine/sdf/src/distance_field.cpp
     engine/generation/src/terrain_generator.cpp
     engine/vegetation/src/voxel_bonds.cpp
+    engine/world/src/save_codec.cpp
 )
 
 target_include_directories(pqg_core PUBLIC
