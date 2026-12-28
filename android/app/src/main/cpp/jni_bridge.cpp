@@ -229,7 +229,7 @@ struct Renderer {
         VkRect2D sc{{0,0},extent};
         VkPipelineViewportStateCreateInfo vs{VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};vs.viewportCount=1;vs.pViewports=&vp;vs.scissorCount=1;vs.pScissors=&sc;
         VkPipelineRasterizationStateCreateInfo rs{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};
-        rs.polygonMode=VK_POLYGON_MODE_FILL;rs.cullMode=VK_CULL_MODE_BACK_BIT;rs.frontFace=VK_FRONT_FACE_COUNTER_CLOCKWISE;rs.lineWidth=1.0f;
+        rs.polygonMode=VK_POLYGON_MODE_FILL;rs.cullMode=VK_CULL_MODE_BACK_BIT;rs.frontFace=VK_FRONT_FACE_CLOCKWISE;rs.lineWidth=1.0f;
         VkPipelineMultisampleStateCreateInfo ms{VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};ms.rasterizationSamples=VK_SAMPLE_COUNT_1_BIT;
         VkPipelineDepthStencilStateCreateInfo ds{VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};ds.depthTestEnable=VK_TRUE;ds.depthWriteEnable=VK_TRUE;ds.depthCompareOp=VK_COMPARE_OP_LESS;
         VkPipelineColorBlendAttachmentState blend{};blend.colorWriteMask=0xF;
@@ -280,7 +280,7 @@ struct Renderer {
         vkCmdBeginRenderPass(commandBuffer,&ri,VK_SUBPASS_CONTENTS_INLINE);
         vkCmdBindPipeline(commandBuffer,VK_PIPELINE_BIND_POINT_GRAPHICS,pipeline);
         const Mat4 pv=multiply(perspective(static_cast<float>(extent.width)/static_cast<float>(extent.height)),lookAt());
-        Mat4 cube=multiply(pv,multiply(translate(0.0f,0.05f,0.0f),multiply(rotateY(time*0.7f),rotateX(0.35f))));
+        Mat4 cube=multiply(pv,multiply(translate(0.0f,-0.15f,0.0f),multiply(rotateY(time*0.7f),rotateX(0.35f))));
         vkCmdPushConstants(commandBuffer,pipelineLayout,VK_SHADER_STAGE_VERTEX_BIT,0,sizeof(Mat4),&cube);
         vkCmdDraw(commandBuffer,36,1,0,0);
         Mat4 ground=multiply(pv,identity());
@@ -296,7 +296,7 @@ struct Renderer {
         VkPresentInfoKHR present{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};present.waitSemaphoreCount=1;present.pWaitSemaphores=&renderFinished;
         present.swapchainCount=1;present.pSwapchains=&swapchain;present.pImageIndices=&index;
         VkResult pr=vkQueuePresentKHR(queue,&present);
-        if(pr!=VK_SUCCESS&&pr!=VK_SUBOPTIMAL_KHR){running=false;return;}
+        if(pr!=VK_SUCCESS&&pr!=VK_SUBOPTIMAL_KHR){running=false;return;}\n        vkQueueWaitIdle(queue);
     }
     void loop() {
         const auto start=std::chrono::steady_clock::now();
