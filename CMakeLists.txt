@@ -10,6 +10,9 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 add_library(pqg_core
     engine/core/src/seed.cpp
     engine/voxel/src/voxel_brick.cpp
+    engine/voxel/src/sparse_voxel_world.cpp
+    engine/sdf/src/distance_field.cpp
+    engine/generation/src/terrain_generator.cpp
 )
 
 target_include_directories(pqg_core PUBLIC
@@ -17,6 +20,8 @@ target_include_directories(pqg_core PUBLIC
     engine/materials/include
     engine/voxel/include
     engine/world/include
+    engine/sdf/include
+    engine/generation/include
 )
 
 if(MSVC)
