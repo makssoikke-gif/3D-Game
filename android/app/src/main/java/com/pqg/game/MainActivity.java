@@ -35,7 +35,7 @@ public final class MainActivity extends Activity implements SurfaceHolder.Callba
 
     @Override public void surfaceCreated(SurfaceHolder holder) {
         String result = nativeStart(holder.getSurface());
-        nativeReady = result.startsWith("Vulkan Android surface ready");
+        nativeReady = result.startsWith("PQG 3D preview");
         status.setText(result);
     }
 
