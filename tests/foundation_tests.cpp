@@ -6,6 +6,7 @@
 #include "pqg/sdf/distance_field.hpp"
 #include "pqg/voxel/sparse_voxel_world.hpp"
 #include "pqg/world/change_journal.hpp"
+#include "pqg/world/save_codec.hpp"
 #include "pqg/world/world_config.hpp"
 #include "pqg/vegetation/voxel_bonds.hpp"
 #include "pqg/physics/terrain_fragment.hpp"
@@ -61,5 +62,14 @@ int main() {
     journal.seed = config.seed;
     journal.record({pqg::world::ChangeKind::RemoveVoxel, {1, 2, 3}, 0, 0, 0});
     assert(journal.changes.size() == 1);
+    const auto encoded = pqg::world::encode_save(journal);
+    pqg::world::ChangeJournal restored;
+    assert(pqg::world::decode_save(encoded, restored));
+    assert(restored.seed == journal.seed);
+    assert(restored.changes.size() == 1);
+    assert((restored.changes[0].position == pqg::Int3{1, 2, 3}));
+    auto truncated = encoded;
+    truncated.pop_back();
+    assert(!pqg::world::decode_save(truncated, restored));
     return 0;
 }
