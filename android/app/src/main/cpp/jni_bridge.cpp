@@ -317,7 +317,8 @@ struct Renderer {
         VkPresentInfoKHR present{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};present.waitSemaphoreCount=1;present.pWaitSemaphores=&renderFinished;
         present.swapchainCount=1;present.pSwapchains=&swapchain;present.pImageIndices=&index;
         VkResult pr=vkQueuePresentKHR(queue,&present);
-        if(pr!=VK_SUCCESS&&pr!=VK_SUBOPTIMAL_KHR){running=false;return;}\n        vkQueueWaitIdle(queue);
+        if(pr!=VK_SUCCESS&&pr!=VK_SUBOPTIMAL_KHR){running=false;return;}
+        vkQueueWaitIdle(queue);
     }
     void loop() {
         const auto start=std::chrono::steady_clock::now();
