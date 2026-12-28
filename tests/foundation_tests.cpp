@@ -7,6 +7,8 @@
 #include "pqg/voxel/sparse_voxel_world.hpp"
 #include "pqg/world/change_journal.hpp"
 #include "pqg/world/world_config.hpp"
+#include "pqg/vegetation/voxel_bonds.hpp"
+#include "pqg/physics/terrain_fragment.hpp"
 
 int main() {
     pqg::SeededRng a(12345), b(12345);
@@ -42,6 +44,18 @@ int main() {
     const auto sample_b = terrain_b.sample(2.0F, 3.0F);
     assert(sample_a.height == sample_b.height);
     assert(sample_a.material == sample_b.material);
+
+    pqg::vegetation::VoxelBondNetwork tree;
+    const auto root = tree.add_node({{0, 0, 0}, 8, 0});
+    const auto trunk = tree.add_node({{0, 1, 0}, 6, 0});
+    tree.add_bond(root, trunk, 10.0F, 5.0F, 4.0F);
+    assert(tree.active_bond_count() == 1);
+    assert(!tree.apply_bond_load(0, 2.0F, 1.0F));
+    assert(tree.apply_bond_load(0, 12.0F, 0.0F));
+    assert(tree.active_bond_count() == 0);
+
+    pqg::physics::TerrainFragment fragment{1, pqg::physics::FragmentState::Settling, 2.0F, 0.01F, true};
+    assert(pqg::physics::can_fuse(fragment));
 
     pqg::world::ChangeJournal journal;
     journal.seed = config.seed;
